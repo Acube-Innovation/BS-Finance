@@ -134,6 +134,8 @@ doctype_js = {
     "Journal Entry": "public/js/journal_entry.js"
     }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
+# Salary Slip list: cancelled slips only with "Show Cancelled" ticked
+doctype_list_js = {"Salary Slip": "public/js/salary_slip_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
@@ -409,11 +411,16 @@ scheduler_events = {
         "a3_finance.overrides.account_validity.update_account_status",
         "a3_finance.scheduler.update_employee_total_service.update_total_service_for_all_employees"
     ],
-    "cron": {
-        "0 0 15 * *": [  # Run at midnight on 15th
-            "a3_finance.overrides.additional_salary.reactivate_disabled_add_salaries"
-        ]
-    }
+    # The 15th-of-month job that switched on every disabled LIC / PLI Recovery is stopped: the Salary Slip switches
+    # a recurring Additional Salary off only while a no-pay slip is worked out and on again when it is saved
+    # (salary_slip.validate_additional_salaries / reenable_additional_salaries), so it carries on the next month
+    # by itself. The job also switched on the ones HR had stopped on purpose, and failed after the first one or two
+    # each month (an employee with another LIC already on for the period).
+    # "cron": {
+    #     "0 0 15 * *": [  # Run at midnight on 15th
+    #         "a3_finance.overrides.additional_salary.reactivate_disabled_add_salaries"
+    #     ]
+    # }
 	# "hourly": [
 	# 	"a3_finance.tasks.hourly"
 	# ],

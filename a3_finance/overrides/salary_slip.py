@@ -74,8 +74,18 @@ def pull_values_from_payroll_master(doc, method):
         print(start,"lll")
         end = getdate(doc.end_date)
         doc.custom_weekly_payment_days = (end - start).days + 1
-    if (not doc.custom_payroll_days and doc.custom_employment_type in ["Workers", "Officers"] ):
-        print("ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",setting.payroll_days)
+    # joining month: when the slip is made (or amended) with the field's default of 30, the days from the joining
+    # date are taken; HR can still change them on the slip afterwards
+    joining_days = (
+        get_joining_month_payroll_days(doc)
+        if doc.custom_employment_type in ["Workers", "Officers"]
+        and doc.flags.in_insert
+        and flt(doc.custom_payroll_days) in (0, 30)
+        else None
+    )
+    if joining_days is not None:
+        doc.custom_payroll_days = joining_days
+    elif (not doc.custom_payroll_days and doc.custom_employment_type in ["Workers", "Officers"] ):
         doc.custom_payroll_days = setting.payroll_days if setting.payroll_days else 30
     elif doc.custom_employment_type == "Canteen Employee":
         doc.custom_payroll_days = 7
@@ -112,6 +122,22 @@ def pull_values_from_payroll_master(doc, method):
     doc.custom_current_basic_pay_ = basic_pay or 0
 
 
+
+
+def get_joining_month_payroll_days(doc):
+    """Payroll days of the month the employee joins in, or None when the employee did not join in this slip's period.
+
+    The salary structure pays on a fixed 30-day month (Basic = base x payroll days / 30), so the days are counted on
+    that month: from the joining day to the 30th, both included (joining on the 19th: 12 days; on the 31st: as on the
+    30th, 1 day). HRMS's own payment days (working days from the joining date) are not used by the structure.
+    """
+    doj = frappe.db.get_value("Employee", doc.employee, "date_of_joining")
+    if not doj or not doc.start_date or not doc.end_date:
+        return None
+    doj = getdate(doj)
+    if not (getdate(doc.start_date) < doj <= getdate(doc.end_date)):
+        return None
+    return 30 - min(doj.day, 30) + 1
 
 
 def get_previous_payroll_master_settings(year, month_number):

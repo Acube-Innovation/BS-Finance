@@ -98,9 +98,9 @@ frappe.ui.form.on('Payroll Entry', {
                 }).toggleClass("btn-primary", !(frm.doc.employees || []).length);
             }
 
-        } else {
-            frm.page.clear_custom_buttons();
         }
+        // (no clearing for a submitted entry: Frappe clears the custom buttons at each refresh, and clearing here
+        // would also remove Make Bank Entry and Generate Pay Sheet; frm.page.clear_custom_buttons did not exist)
     }
 });
 

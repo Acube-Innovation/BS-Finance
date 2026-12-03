@@ -533,7 +533,7 @@
    "field_name": "naming_series",
    "idx": 0,
    "is_system_generated": 1,
-   "modified": "2026-03-05 19:43:30.508569",
+   "modified": "2026-12-03 12:30:00.000000",
    "modified_by": "Administrator",
    "module": null,
    "name": "Journal Entry-naming_series-default",
@@ -541,7 +541,7 @@
    "property": "default",
    "property_type": "Text",
    "row_name": null,
-   "value": ""
+   "value": "JV/.###./.MM./.FY."
   },
   {
    "_assign": null,
@@ -556,7 +556,7 @@
    "field_name": "naming_series",
    "idx": 0,
    "is_system_generated": 1,
-   "modified": "2026-03-05 19:43:30.547551",
+   "modified": "2026-12-03 12:30:00.000000",
    "modified_by": "Administrator",
    "module": null,
    "name": "Journal Entry-naming_series-options",
@@ -564,7 +564,7 @@
    "property": "options",
    "property_type": "Text",
    "row_name": null,
-   "value": "\nJV/.###./.MM./.FY."
+   "value": "JV/.###./.MM./.FY."
   },
   {
    "_assign": null,

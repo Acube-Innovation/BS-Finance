@@ -225,3 +225,74 @@ roll back).
 - Tested on a copy of 13397's November slip (rolled back): one row of 4,800, YTD 6,400; Amount-column total 73,490
   instead of 74,290; gross 75,792 and net 68,447 unchanged; stable on save and submit.
 - Slips already made for the month: save the draft again (or cancel and amend a submitted one) to merge its rows.
+
+## Recurring Additional Salaries (LIC / PLI) after a no-pay month (3 December 2026)
+
+- Raised: when an employee has no pay for a month, LIC Recovery (and similar recurring deductions) was switched
+  off and had to be switched on again by hand. Example: Jayaraj MK (13143), no pay in September and October 2026;
+  his LIC (HR-ADS-25-12-02558) was switched off by those payrolls and switched on by hand on 26 November.
+- Already fixed in the code since 3 November 2026 (`overrides/salary_slip.py`): `validate_additional_salaries` sets
+  the rows to 0 on the no-pay slip and switches the Additional Salary off only while that slip is worked out;
+  `reenable_additional_salaries` (on_update, and on_submit via `reactivate_add_sal`) switches it on again when the
+  slip is saved. The September and October payrolls ran on the earlier code, which left it switched off.
+- Tested on 13143's October slip (no pay, rolled back): LIC row 0, the Additional Salary still on after save and
+  submit; his November slip then deducts LIC 5,422 again.
+- Stopped: the 15th-of-month job `additional_salary.reactivate_disabled_add_salaries` (hooks.py
+  `scheduler_events`). It switched on every disabled LIC / PLI Recovery, including the ones HR had stopped on
+  purpose, and failed each month after the first one or two (HRMS refuses to switch one on while the employee has
+  another LIC on for the same period). Example: Ragini J N (22217), HR-ADS-25-11-00414, switched off by HR on
+  20 Aug, 25 Sep, 24 Oct and 26 Nov, and switched on again by the job on 15 Sep, 15 Oct and 15 Nov.
+- To deploy: `bench --site <site> migrate` (removes the scheduled job), clear-cache and restart.
+
+## Salary Slip – payroll days of a new employee from the joining date (3 December 2026)
+
+- Raised: employee X (14500), joined 19 November 2026; the November slip took a full month (payroll days 30,
+  Basic 3,00,000) and so too much income tax (39,509 for the month).
+- Cause: the salary structure pays on `custom_payroll_days` (Basic = base x payroll days / 30), not on HRMS's
+  payment days. The field has a default of 30 and nothing set it from the joining date, so a new employee was paid
+  the full month unless HR typed the days by hand (X's first slip: 12; Dr. M. Arumugam, 11548, July: 21).
+- Fix (`overrides/salary_slip.py`, `get_joining_month_payroll_days`, used in `pull_values_from_payroll_master`):
+  when a Workers / Officers slip is made or amended with payroll days 30 (the default) and the employee joined
+  after the 1st of the slip's month, the payroll days are the days from the joining day to the 30th, both included,
+  on the fixed 30-day month (joining on the 19th: 12; on the 31st: 1). HR can still change them on the slip; a
+  value typed by hand is kept on later saves.
+- Income tax: no change needed. It is worked out from the month's gross (plus a full month for each month left to
+  March), so it is right once the payroll days are. X, November: payroll days 12, gross 1,62,168, projected income
+  17,82,332, tax for the year 1,47,125, this month 29,425 (was 30 days, 4,04,568, 39,509).
+- Tested (rolled back): X joined 19 Nov: 12 days, stable on save and submit, 11 typed by hand kept; joined 1 Nov:
+  30; an existing employee (13143): 30, slip unchanged; 11548 joined 9 Jul: 22.
+- Slips already made for a new employee: delete and make again, or cancel and amend (the amended slip takes the
+  joining days), or type the payroll days on the slip.
+
+## Journal Entry naming from Payroll Entry (3 December 2026)
+
+- Raised: Payroll Entry HR-PRUN-2026-00034, Make Bank Entry failed with "Value missing for Journal Entry: Series"
+  (`MandatoryError ... naming_series`); the series had to be set again by hand.
+- Cause 1: the Journal Entry customization files of both apps (`a3_finance/custom/journal_entry.json`,
+  `a3_procurement/custom/journal_entry.json`, sync_on_migrate) set the naming series options to a blank line plus
+  `JV/.###./.MM./.FY.` and the default to blank ("user must always select"). Journal Entries the system makes
+  (Payroll Entry accrual and bank entries) set no series, so they failed; every migrate put the blank default back
+  (last on 27 November 15:51, after the November accrual entry JV/2026-2027/11/001 had been made).
+  Fix: both files: options and default `JV/.###./.MM./.FY.` (the names still come from the Document Naming Rules).
+- Cause 2: the Bank Entry naming rules (B-JV/.FY./MM/) had their date conditions saved as 01-12-2026, which Frappe
+  reads month-first (12 January), so the rules overlapped and bank entries took a wrong month: the November payroll
+  bank entry B-JV/2026-2027/12/004, April entries /05/ and /12/. Fix: patch
+  `patches/v1_1/naming_rule_condition_dates.py` rewrites day-month-year values of naming rule conditions on date
+  fields as 2026-12-01. Names already given are not changed.
+- Also: `public/js/payroll_entry.js` called `frm.page.clear_custom_buttons()` (no such method) on submitted entries,
+  an error on every refresh; the call is removed (Frappe clears custom buttons itself at each refresh).
+- Tested (rolled back): Make Bank Entry on HR-PRUN-2026-00034 makes B-JV/2026-2027/11/001 with the series set;
+  Bank Entry 15-04-2026: B-JV/.../04/, 02-12-2026: /12/, 31-01-2027: /01/; Journal Entry 27-11-2026: JV/.../11/.
+- To deploy: `bench --site <site> migrate` (applies the series and runs the patch), clear-cache and restart.
+
+## Salary Slip list – "Show Cancelled" (3 December 2026)
+
+- Asked: cancelled salary slips are listed only when a "Show Cancelled" check box is ticked; unticked by default.
+- `public/js/salary_slip_list.js` (hooks.py `doctype_list_js`), added to HRMS's Salary Slip list settings: a
+  "Show Cancelled" check box beside the standard filters, unticked each time the list is opened. Unticked, the list,
+  its count and the sidebar counts leave out cancelled slips (docstatus 2); ticked, they are included. It is not a
+  filter, so it is not saved in the URL or the user's list settings; a filter of the user's own on Status =
+  Cancelled (or on docstatus) still shows them.
+- Tested in the browser on the local site: 7,518 of 7,526 slips unticked, 7,526 ticked (8 cancelled); employee
+  11548: 5 slips unticked, 6 ticked with the cancelled one; Status = Cancelled filter unticked: 8; no script errors.
+- To deploy: clear-cache (hooks.py changed) and restart.
