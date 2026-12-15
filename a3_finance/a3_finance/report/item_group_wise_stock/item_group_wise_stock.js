@@ -49,6 +49,19 @@ frappe.query_reports["Item Group Wise Stock"] = {
 			fieldtype: "Link",
 			options: "Warehouse",
 		},
+		{
+			// every warehouse as one, by top Item Group, checked against the stock accounts in the books
+			fieldname: "consolidated",
+			label: __("All Warehouses (Consolidated)"),
+			fieldtype: "Check",
+		},
+		{
+			fieldname: "detail",
+			label: __("Level of Detail"),
+			fieldtype: "Select",
+			options: ["Transactions", "Items", "Item Groups"],
+			default: "Transactions",
+		},
 	],
 	initial_depth: 0,
 	formatter(value, row, column, data, default_formatter) {

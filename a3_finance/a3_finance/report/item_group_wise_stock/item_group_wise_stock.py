@@ -15,13 +15,21 @@ Store -> its Item Groups -> items -> the item's stock transactions in the period
 	        difference in their value still counts in the totals and balances).
 	Item Group  the sum of its items; quantities only when all its items have the same unit.
 	Store / Grand Total  values only.
+
+All warehouses (consolidated) - the stock statement for the books (BrahMos Accounts: "Stock Summary Report"): every
+warehouse of the company, ticked or not (Raw Material Store, Store, department and vendor warehouses ... as well), taken
+as one; a move between two warehouses cancels out and is not an In or an Out. The heads are then the item
+classifications - the top Item Groups (Capital Store, Consumable Store, SCD Store, All Finished Goods) - instead of the
+stores. Below the Grand Total, the balance of the warehouses' stock accounts as per books (General Ledger) and the
+difference, so that the statement is checked against the books (without the Item Group, Item and Warehouse filters).
+Level of detail: Transactions (as above), Items (no transaction rows) or Item Groups (no item rows either).
 """
 
 import re
 
 import frappe
 from frappe import _
-from frappe.utils import flt, formatdate, getdate
+from frappe.utils import cint, flt, formatdate, getdate
 
 SHOW_FIELD = "custom_show_in_stock_summary"
 RESTRICTED = re.compile(r"[\s\-]*(un[\s\-]*restricted|restricted)$", re.IGNORECASE)
@@ -63,7 +71,9 @@ def get_data(filters):
 	warehouses = get_warehouses(filters)
 	if not warehouses:
 		return []
-	store_of = get_store_names(warehouses)
+	consolidated = cint(filters.get("consolidated"))
+	# consolidated: all the warehouses are one store, so that moves between them cancel out
+	store_of = {w: "" for w in warehouses} if consolidated else get_store_names(warehouses)
 	conditions, values = item_conditions(filters)
 	values.update(warehouses=tuple(warehouses), from_date=from_date, to_date=to_date)
 
@@ -162,10 +172,14 @@ def get_data(filters):
 	}
 	labels = get_voucher_labels([m for rows in item_moves.values() for m in rows])
 
+	# heads: the stores, or (consolidated) the top Item Groups
+	head_of = get_top_item_groups() if consolidated else {}
 	tree = {}
 	for (store, item_code), entry in items_in_store.items():
 		item = items.get(item_code) or frappe._dict(name=item_code, item_name=item_code, item_group="", stock_uom="")
-		tree.setdefault(store, {}).setdefault(item.item_group or "", []).append((item, entry))
+		head = (head_of.get(item.item_group) or item.item_group or _("(No Item Group)")) if consolidated else store
+		tree.setdefault(head, {}).setdefault(item.item_group or "", []).append((item, entry))
+	detail = filters.get("detail") or "Transactions"
 
 	data = []
 	grand = {f: 0.0 for f in VALUE_FIELDS}
@@ -178,6 +192,8 @@ def get_data(filters):
 		for group in sorted(groups, key=lambda name: name.lower()):
 			rows = sorted(groups[group], key=lambda r: (r[0].item_name or r[0].name).lower())
 			data.append(total_row(1, group or _("(No Item Group)"), rows))
+			if detail == "Item Groups":
+				continue
 			for item, entry in rows:
 				data.append(
 					{
@@ -188,11 +204,69 @@ def get_data(filters):
 						**{f: entry[f] for f in QTY_FIELDS + VALUE_FIELDS},
 					}
 				)
-				data += transaction_rows(
-					item, entry, item_moves.get((store, item.name), []), labels, from_date, to_date
-				)
+				if detail == "Transactions":
+					data += transaction_rows(
+						item,
+						entry,
+						item_moves.get(("" if consolidated else store, item.name), []),
+						labels,
+						from_date,
+						to_date,
+					)
 	data.append({"indent": 0, "particulars": _("Grand Total"), "bold": 1, **grand})
+	if consolidated and not (filters.get("item_group") or filters.get("item") or filters.get("warehouse")):
+		data += books_rows(filters, from_date, to_date, grand)
 	return data
+
+
+def get_top_item_groups():
+	"""{Item Group: its top Item Group} (a top group is its own)."""
+	groups = frappe.get_all("Item Group", fields=["name", "lft", "rgt", "parent_item_group"], order_by="lft")
+	tops = [g for g in groups if not g.parent_item_group]
+	top_of = {}
+	for g in groups:
+		top = next((t for t in tops if t.lft <= g.lft and t.rgt >= g.rgt), None)
+		top_of[g.name] = top.name if top else g.name
+	return top_of
+
+
+def books_rows(filters, from_date, to_date, grand):
+	"""The balance of the warehouses' stock accounts as per books (General Ledger), opening and closing, and the
+	difference from the stock ledger above."""
+	from erpnext.stock import get_warehouse_account_map
+
+	company = filters.get("company")
+	if not company:
+		return []
+	accounts = sorted(
+		{d.get("account") for d in get_warehouse_account_map(company).values() if d.get("account")}
+	)
+	if not accounts:
+		return []
+	opening, closing = frappe.db.sql(
+		"""
+		select sum(if(posting_date < %(from_date)s, debit - credit, 0)), sum(debit - credit)
+		from `tabGL Entry`
+		where is_cancelled = 0 and company = %(company)s and account in %(accounts)s
+			and posting_date <= %(to_date)s
+		""",
+		{"company": company, "accounts": tuple(accounts), "from_date": from_date, "to_date": to_date},
+	)[0]
+	books = {"opening_value": flt(opening), "balance_value": flt(closing)}
+	return [
+		{
+			"indent": 0,
+			"particulars": _("As per books ({0})").format(", ".join(accounts)),
+			"bold": 1,
+			**books,
+		},
+		{
+			"indent": 0,
+			"particulars": _("Difference (stock ledger less books)"),
+			"bold": 1,
+			**{f: flt(grand[f]) - books[f] for f in books},
+		},
+	]
 
 
 def total_row(indent, label, rows, with_qty=True):
@@ -312,7 +386,7 @@ def get_warehouses(filters):
 		lft, rgt = frappe.db.get_value("Warehouse", filters.warehouse, ["lft", "rgt"])
 		conditions.update({"lft": [">=", lft], "rgt": ["<=", rgt]})
 		return frappe.get_all("Warehouse", filters=conditions, pluck="name")
-	shown = get_shown_warehouses()
+	shown = None if cint(filters.get("consolidated")) else get_shown_warehouses()
 	if shown is None:
 		return frappe.get_all("Warehouse", filters=conditions, pluck="name")
 	return frappe.get_all("Warehouse", filters={**conditions, "name": ["in", shown or [""]]}, pluck="name")
