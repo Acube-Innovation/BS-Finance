@@ -1892,8 +1892,14 @@ def set_actual_amounts(doc, method):
 
     # YTD of Days Section (WITH FY FILTER)
 
+    # days actually paid, matching the Total Days row of the Salary Slip Final print format
     payment_days = frappe.db.sql("""
-        SELECT SUM(ss.custom_weekly_payment_days)
+        SELECT SUM(CASE
+            WHEN ss.custom_employment_type IN ('Workers', 'Officers')
+                 AND IFNULL(ss.custom_payroll_days, 0) != 0
+            THEN ss.custom_payroll_days
+            ELSE IFNULL(ss.custom_weekly_payment_days, 0)
+        END)
         FROM `tabSalary Slip` AS ss 
         WHERE ss.employee = %s
         AND ss.docstatus != 2

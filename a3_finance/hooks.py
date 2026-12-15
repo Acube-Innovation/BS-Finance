@@ -469,15 +469,23 @@ after_migrate = ["a3_finance.workspace_links.add_links"]
 
 # before_request = ["a3_finance.utils.before_request"]
 # after_request = ["a3_finance.utils.after_request"]
-# "GRN Date" ageing of Accounts Payable / Accounts Payable Summary (wraps ERPNext's set_ageing once per process)
-before_request = ["a3_finance.overrides.accounts_payable_ageing.apply"]
+# "GRN Date" ageing of Accounts Payable / Accounts Payable Summary (wraps ERPNext's set_ageing once per process);
+# General Ledger in a foreign currency: entries at their own amount in that currency, not re-converted at the
+# To Date's rate (wraps convert_to_presentation_currency once per process)
+before_request = [
+	"a3_finance.overrides.accounts_payable_ageing.apply",
+	"a3_finance.overrides.ledger_currency.apply",
+]
 
 # Job Events
 # ----------
 # before_job = ["a3_finance.utils.before_job"]
 # after_job = ["a3_finance.utils.after_job"]
 # also for prepared reports and background exports
-before_job = ["a3_finance.overrides.accounts_payable_ageing.apply"]
+before_job = [
+	"a3_finance.overrides.accounts_payable_ageing.apply",
+	"a3_finance.overrides.ledger_currency.apply",
+]
 
 # User Data Protection
 # --------------------
