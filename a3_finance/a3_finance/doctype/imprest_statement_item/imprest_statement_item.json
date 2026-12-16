@@ -1,0 +1,100 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-12-15 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "mnt_iv_no",
+  "bill_no",
+  "bill_date",
+  "ac_code",
+  "expenditure_details",
+  "qty",
+  "amount",
+  "remarks",
+  "cash_purchase_indent"
+ ],
+ "fields": [
+  {
+   "columns": 1,
+   "fieldname": "mnt_iv_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "MNT IV No."
+  },
+  {
+   "columns": 1,
+   "fieldname": "bill_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Bill No."
+  },
+  {
+   "columns": 1,
+   "fieldname": "bill_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Bill Date"
+  },
+  {
+   "columns": 1,
+   "fieldname": "ac_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "A/C Code"
+  },
+  {
+   "columns": 3,
+   "fieldname": "expenditure_details",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Expenditure Details",
+   "reqd": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "qty",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Qty"
+  },
+  {
+   "columns": 2,
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "remarks",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Remarks / Purpose"
+  },
+  {
+   "fieldname": "cash_purchase_indent",
+   "fieldtype": "Link",
+   "label": "Cash Purchase Indent",
+   "options": "Cash Purchase Indent",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-15 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "A3 Finance",
+ "name": "Imprest Statement Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

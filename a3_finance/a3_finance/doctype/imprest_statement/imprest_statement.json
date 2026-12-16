@@ -1,0 +1,300 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "IMP-STM-.#####.",
+ "creation": "2026-12-15 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "imprest_schedule",
+  "department",
+  "quarter",
+  "company",
+  "column_break_head",
+  "fiscal_year",
+  "statement_date",
+  "summary_section",
+  "allowable_recoupment",
+  "balance_bf",
+  "balance_bf_date",
+  "column_break_summary",
+  "recoupment_made",
+  "recoupment_date",
+  "cumulative_expenditure",
+  "items_section",
+  "get_transactions",
+  "items",
+  "totals_section",
+  "total_expenditure",
+  "column_break_totals",
+  "cash_in_hand",
+  "signatories_section",
+  "initiator",
+  "verified_by",
+  "recommended_by",
+  "column_break_sign",
+  "fin_verification",
+  "finance_recommendation",
+  "approval_recommendation",
+  "approved_by",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "imprest_schedule",
+   "fieldtype": "Link",
+   "label": "Imprest Schedule",
+   "options": "Imprest Schedule",
+   "reqd": 1
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Department",
+   "options": "Department",
+   "reqd": 1
+  },
+  {
+   "fieldname": "quarter",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Quarter",
+   "options": "Q1\nQ2\nQ3\nQ4",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "column_break_head",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "imprest_schedule.fiscal_year",
+   "fieldname": "fiscal_year",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Financial Year",
+   "options": "Fiscal Year",
+   "read_only": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "statement_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Statement Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "summary_section",
+   "fieldtype": "Section Break",
+   "label": "Summary"
+  },
+  {
+   "description": "Imprest allocated to this department for the quarter.",
+   "fieldname": "allowable_recoupment",
+   "fieldtype": "Currency",
+   "label": "Allowable Recoupment",
+   "read_only": 1
+  },
+  {
+   "fieldname": "balance_bf",
+   "fieldtype": "Currency",
+   "label": "Balance B/F"
+  },
+  {
+   "fieldname": "balance_bf_date",
+   "fieldtype": "Date",
+   "label": "Balance B/F As On"
+  },
+  {
+   "fieldname": "column_break_summary",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "recoupment_made",
+   "fieldtype": "Currency",
+   "label": "Recoupment Made"
+  },
+  {
+   "fieldname": "recoupment_date",
+   "fieldtype": "Date",
+   "label": "Recoupment Date"
+  },
+  {
+   "description": "All submitted statements of this financial year, this one included.",
+   "fieldname": "cumulative_expenditure",
+   "fieldtype": "Currency",
+   "label": "Cumulative Exp. in Current Fin. Year",
+   "read_only": 1
+  },
+  {
+   "fieldname": "items_section",
+   "fieldtype": "Section Break",
+   "label": "Expenditure Statement"
+  },
+  {
+   "description": "Pull submitted cash purchase indents of this department and quarter.",
+   "fieldname": "get_transactions",
+   "fieldtype": "Button",
+   "label": "Get Transactions"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Expenditure",
+   "options": "Imprest Statement Item"
+  },
+  {
+   "fieldname": "totals_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "bold": 1,
+   "fieldname": "total_expenditure",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Total Expenditure",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_totals",
+   "fieldtype": "Column Break"
+  },
+  {
+   "bold": 1,
+   "description": "Balance B/F + Recoupment Made - Total Expenditure",
+   "fieldname": "cash_in_hand",
+   "fieldtype": "Currency",
+   "label": "Cash In Hand",
+   "read_only": 1
+  },
+  {
+   "fieldname": "signatories_section",
+   "fieldtype": "Section Break",
+   "label": "Signatories"
+  },
+  {
+   "fieldname": "initiator",
+   "fieldtype": "Link",
+   "label": "Initiator",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "verified_by",
+   "fieldtype": "Link",
+   "label": "Verified By",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "recommended_by",
+   "fieldtype": "Link",
+   "label": "Recommended",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "column_break_sign",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "fin_verification",
+   "fieldtype": "Link",
+   "label": "Fin: Verification",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "finance_recommendation",
+   "fieldtype": "Link",
+   "label": "Finance: Recommendation",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "approval_recommendation",
+   "fieldtype": "Link",
+   "label": "Approval Recommendation",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Imprest Statement",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-15 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "A3 Finance",
+ "name": "Imprest Statement",
+ "naming_rule": "Expression (Old Style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
