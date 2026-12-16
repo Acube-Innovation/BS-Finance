@@ -127,9 +127,10 @@ def pull_values_from_payroll_master(doc, method):
 def get_joining_month_payroll_days(doc):
     """Payroll days of the month the employee joins in, or None when the employee did not join in this slip's period.
 
-    The salary structure pays on a fixed 30-day month (Basic = base x payroll days / 30), so the days are counted on
-    that month: from the joining day to the 30th, both included (joining on the 19th: 12 days; on the 31st: as on the
-    30th, 1 day). HRMS's own payment days (working days from the joining date) are not used by the structure.
+    The days are the calendar days actually served: from the joining day to the last day of that month, both
+    included (joining on the 19th: 13 days in a 31-day month, 12 in a 30-day month; joining on the last day: 1).
+    The salary structure still pays them on a fixed 30-day month (Basic = base x payroll days / 30). HRMS's own
+    payment days (working days from the joining date) are not used by the structure.
     """
     doj = frappe.db.get_value("Employee", doc.employee, "date_of_joining")
     if not doj or not doc.start_date or not doc.end_date:
@@ -137,7 +138,7 @@ def get_joining_month_payroll_days(doc):
     doj = getdate(doj)
     if not (getdate(doc.start_date) < doj <= getdate(doc.end_date)):
         return None
-    return 30 - min(doj.day, 30) + 1
+    return getdate(get_last_day(doj)).day - doj.day + 1
 
 
 def get_previous_payroll_master_settings(year, month_number):
@@ -1905,10 +1906,14 @@ def set_actual_amounts(doc, method):
         AND ss.docstatus != 2
         AND ss.start_date >= %s
         AND ss.end_date <= %s
-    """, (doc.employee, fy_start, fy_end))
+        AND ss.name != %s
+    """, (doc.employee, fy_start, fy_end, doc.name or ""))
 
-    doc.custom_payment_days_ytd = (
-        payment_days[0][0] if payment_days and payment_days[0][0] else 0
+    # this slip's own days are not in the database yet (or are the stale saved ones), so they are added here
+    doc.custom_payment_days_ytd = flt(payment_days[0][0] if payment_days else 0) + flt(
+        doc.custom_payroll_days
+        if doc.custom_employment_type in ("Workers", "Officers") and flt(doc.custom_payroll_days)
+        else doc.custom_weekly_payment_days
     )
 
 

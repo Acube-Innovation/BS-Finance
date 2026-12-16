@@ -4,6 +4,8 @@ ERPNext's standard workspaces are synced from its files when it is updated, whic
 saving them in developer mode would write into ERPNext's files; so the links are added as rows, again after every
 migrate when missing."""
 
+import json
+
 import frappe
 
 # (workspace, card, report)
@@ -14,6 +16,7 @@ LINKS = [
 
 
 def add_links():
+	add_imprest_card()
 	for workspace, card, report in LINKS:
 		add_report_link(workspace, card, report)
 
@@ -64,4 +67,67 @@ def add_report_link(workspace, card, report):
 	frappe.db.set_value(
 		"Workspace Link", card_row.name, "link_count", (card_row.link_count or 0) + 1, update_modified=False
 	)
+	frappe.clear_cache()
+
+
+# (label, link_type, link_to) for the Imprest card on the Accounting workspace
+IMPREST_CARD = "Imprest"
+IMPREST_LINKS = [
+	("Imprest Schedule", "DocType", "Imprest Schedule"),
+	("Cash Purchase Indent", "DocType", "Cash Purchase Indent"),
+	("Imprest Statement", "DocType", "Imprest Statement"),
+	("Imprest Top Up Request", "DocType", "Imprest Top Up Request"),
+	("Imprest Report", "Report", "Imprest Report"),
+]
+
+
+def add_imprest_card(workspace="Accounting"):
+	"""Append the Imprest card to ERPNext's Accounting workspace, which its own sync would otherwise drop."""
+	if not frappe.db.exists("Workspace", workspace):
+		return
+	existing = frappe.db.exists(
+		"Workspace Link",
+		{"parent": workspace, "parenttype": "Workspace", "type": "Card Break", "label": IMPREST_CARD},
+	)
+	if existing:
+		return
+
+	last_idx = (
+		frappe.db.get_value(
+			"Workspace Link", {"parent": workspace, "parenttype": "Workspace"}, "max(idx)"
+		)
+		or 0
+	)
+	rows = [{"type": "Card Break", "label": IMPREST_CARD, "link_count": len(IMPREST_LINKS)}]
+	rows += [
+		{
+			"type": "Link",
+			"label": label,
+			"link_type": link_type,
+			"link_to": link_to,
+			"is_query_report": 1 if link_type == "Report" else 0,
+			"link_count": 0,
+		}
+		for label, link_type, link_to in IMPREST_LINKS
+	]
+	for offset, row in enumerate(rows, start=1):
+		frappe.get_doc(
+			{
+				"doctype": "Workspace Link",
+				"parent": workspace,
+				"parenttype": "Workspace",
+				"parentfield": "links",
+				"idx": last_idx + offset,
+				"onboard": 0,
+				"hidden": 0,
+				**row,
+			}
+		).db_insert()
+
+	# v15 renders the workspace from `content`, so the card needs a block there too
+	content = json.loads(frappe.db.get_value("Workspace", workspace, "content") or "[]")
+	if not any(block.get("data", {}).get("card_name") == IMPREST_CARD for block in content):
+		content.append({"id": "a3ImprestCard", "type": "card", "data": {"card_name": IMPREST_CARD, "col": 4}})
+		frappe.db.set_value("Workspace", workspace, "content", json.dumps(content), update_modified=False)
+
 	frappe.clear_cache()

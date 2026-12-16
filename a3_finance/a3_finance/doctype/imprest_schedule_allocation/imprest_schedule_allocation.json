@@ -1,0 +1,104 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-12-15 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "department",
+  "quarter",
+  "from_date",
+  "to_date",
+  "imprest_amount",
+  "spent_amount",
+  "balance_amount",
+  "top_up_request"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Department",
+   "options": "Department",
+   "reqd": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "quarter",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Quarter",
+   "options": "Q1\nQ2\nQ3\nQ4",
+   "reqd": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "From Date",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "To Date",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "imprest_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Imprest Amount",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "description": "Total of submitted cash purchase indents for this department and quarter.",
+   "fieldname": "spent_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Spent",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "description": "All rows of the same department and quarter share one balance, since a top-up adds a row.",
+   "fieldname": "balance_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Balance",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "top_up_request",
+   "fieldtype": "Link",
+   "label": "Top Up Request",
+   "no_copy": 1,
+   "options": "Imprest Top Up Request",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-15 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "A3 Finance",
+ "name": "Imprest Schedule Allocation",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
