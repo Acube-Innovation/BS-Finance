@@ -105,6 +105,12 @@ fixtures = [
                 "Verified By",
                 "Authorized By",
                 "Returned for Correction",
+                # imprest approval chains
+                "GM Approved & Forwarded to CMM",
+                "Pending Imprest Verification",
+                "Verified & Forwarded to HOD",
+                "HOD Approved & Forwarded to Accounts",
+                "Accounts Verified & Forwarded to CFO",
             ]]
         ]
     },
@@ -115,8 +121,23 @@ fixtures = [
                 "Journal Entry",
                 "Purchase Invoice",
                 "Payment Entry",
+                "Cash Purchase Indent Workflow",
+                "Imprest Statement Workflow",
             ]]
         ]
+    },
+    {
+        # roles the imprest approval chains need that the site did not already have
+        "doctype": "Role",
+        "filters": [["name", "in", [
+            "Chief General Manager",
+            "Imprest Initiator",
+            "Imprest Verifier",
+        ]]]
+    },
+    {
+        "doctype": "Custom Field",
+        "filters": [["name", "in", ["Journal Entry-custom_imprest_statement"]]]
     },
 ]
 
@@ -377,7 +398,14 @@ doc_events = {
     # income / expense lines need a Cost Center other than the company default "Main - BATL" (point 26)
     "Purchase Invoice": {"validate": "a3_finance.overrides.cost_center_mandatory.validate_cost_center"},
     "Sales Invoice": {"validate": "a3_finance.overrides.cost_center_mandatory.validate_cost_center"},
-    "Journal Entry": {"validate": "a3_finance.overrides.cost_center_mandatory.validate_cost_center"},
+    "Journal Entry": {
+        "validate": [
+            "a3_finance.overrides.cost_center_mandatory.validate_cost_center",
+            "a3_finance.utils.imprest.validate_topup_journal",
+        ],
+        "on_submit": "a3_finance.utils.imprest.link_topup_journal",
+        "on_cancel": "a3_finance.utils.imprest.link_topup_journal",
+    },
     "Payment Entry": {"validate": "a3_finance.overrides.cost_center_mandatory.validate_cost_center"},
     "Expense Claim": {"validate": "a3_finance.overrides.cost_center_mandatory.validate_cost_center"},
     "Purchase Order": {"validate": "a3_finance.overrides.cost_center_mandatory.validate_cost_center"},

@@ -43,5 +43,50 @@
   "name": "Returned for Correction",
   "style": "Warning",
   "workflow_state_name": "Returned for Correction"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2026-12-17 10:00:00.000000",
+  "name": "GM Approved & Forwarded to CMM",
+  "style": "",
+  "workflow_state_name": "GM Approved & Forwarded to CMM"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2026-12-17 10:00:00.000000",
+  "name": "Pending Imprest Verification",
+  "style": "",
+  "workflow_state_name": "Pending Imprest Verification"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2026-12-17 10:00:00.000000",
+  "name": "Verified & Forwarded to HOD",
+  "style": "",
+  "workflow_state_name": "Verified & Forwarded to HOD"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2026-12-17 10:00:00.000000",
+  "name": "HOD Approved & Forwarded to Accounts",
+  "style": "",
+  "workflow_state_name": "HOD Approved & Forwarded to Accounts"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2026-12-17 10:00:00.000000",
+  "name": "Accounts Verified & Forwarded to CFO",
+  "style": "",
+  "workflow_state_name": "Accounts Verified & Forwarded to CFO"
  }
 ]

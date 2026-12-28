@@ -1,18 +1,20 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "IMP-STM-.#####.",
- "creation": "2026-12-15 10:00:00.000000",
+ "autoname": "CP/.#####",
+ "creation": "2026-12-15 10:00:00",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "statement_no",
   "imprest_schedule",
   "department",
-  "quarter",
   "company",
+  "department_title",
   "column_break_head",
   "fiscal_year",
   "statement_date",
+  "journal_entry",
   "summary_section",
   "allowable_recoupment",
   "balance_bf",
@@ -20,26 +22,57 @@
   "column_break_summary",
   "recoupment_made",
   "recoupment_date",
+  "cash_in_hand_date",
   "cumulative_expenditure",
+  "indents_section",
+  "indents",
+  "get_indent_items",
   "items_section",
-  "get_transactions",
   "items",
   "totals_section",
+  "total_estimated",
   "total_expenditure",
   "column_break_totals",
   "cash_in_hand",
   "signatories_section",
   "initiator",
-  "verified_by",
-  "recommended_by",
+  "workflow_state",
   "column_break_sign",
+  "initiator_name",
+  "amended_from",
+  "section_break_ppeu",
+  "verified_by",
+  "column_break_orcf",
+  "verified_b",
+  "section_break_pqkj",
+  "recommended_by",
+  "column_break_vefi",
+  "recommended_b",
+  "section_break_uaxi",
   "fin_verification",
+  "column_break_wfgf",
+  "finance_verification_by",
+  "section_break_ryes",
   "finance_recommendation",
+  "column_break_dmop",
+  "finance_recommendation_by",
+  "section_break_pumi",
   "approval_recommendation",
+  "column_break_iltm",
+  "approval_recommendation_by",
+  "section_break_gvxj",
   "approved_by",
-  "amended_from"
+  "column_break_ivkg",
+  "approved_b"
  ],
  "fields": [
+  {
+   "description": "Serial printed in the heading, e.g. CASH IMPREST STATEMENT 71.",
+   "fieldname": "statement_no",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Statement No."
+  },
   {
    "fieldname": "imprest_schedule",
    "fieldtype": "Link",
@@ -57,19 +90,18 @@
    "reqd": 1
   },
   {
-   "fieldname": "quarter",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "label": "Quarter",
-   "options": "Q1\nQ2\nQ3\nQ4",
-   "reqd": 1
-  },
-  {
    "fieldname": "company",
    "fieldtype": "Link",
    "label": "Company",
    "options": "Company"
+  },
+  {
+   "description": "Name as it should read on the statement, e.g. Contract, Material & Management Department.",
+   "fetch_from": "department.department_name",
+   "fetch_if_empty": 1,
+   "fieldname": "department_title",
+   "fieldtype": "Data",
+   "label": "Department Title (printed)"
   },
   {
    "fieldname": "column_break_head",
@@ -93,12 +125,20 @@
    "reqd": 1
   },
   {
+   "fieldname": "journal_entry",
+   "fieldtype": "Link",
+   "label": "Top Up Journal Entry",
+   "no_copy": 1,
+   "options": "Journal Entry",
+   "read_only": 1
+  },
+  {
    "fieldname": "summary_section",
    "fieldtype": "Section Break",
    "label": "Summary"
   },
   {
-   "description": "Imprest allocated to this department for the quarter.",
+   "description": "The schedule's sanctioned imprest float.",
    "fieldname": "allowable_recoupment",
    "fieldtype": "Currency",
    "label": "Allowable Recoupment",
@@ -129,6 +169,11 @@
    "label": "Recoupment Date"
   },
   {
+   "fieldname": "cash_in_hand_date",
+   "fieldtype": "Date",
+   "label": "Cash In Hand As On"
+  },
+  {
    "description": "All submitted statements of this financial year, this one included.",
    "fieldname": "cumulative_expenditure",
    "fieldtype": "Currency",
@@ -136,15 +181,27 @@
    "read_only": 1
   },
   {
+   "fieldname": "indents_section",
+   "fieldtype": "Section Break",
+   "label": "Cash Purchase Indents"
+  },
+  {
+   "description": "Approved indents for this statement. Lines already claimed on another statement are skipped.",
+   "fieldname": "indents",
+   "fieldtype": "Table",
+   "label": "Indents",
+   "options": "Imprest Statement Indent",
+   "reqd": 1
+  },
+  {
+   "fieldname": "get_indent_items",
+   "fieldtype": "Button",
+   "label": "Fetch Items from Indents"
+  },
+  {
    "fieldname": "items_section",
    "fieldtype": "Section Break",
    "label": "Expenditure Statement"
-  },
-  {
-   "description": "Pull submitted cash purchase indents of this department and quarter.",
-   "fieldname": "get_transactions",
-   "fieldtype": "Button",
-   "label": "Get Transactions"
   },
   {
    "fieldname": "items",
@@ -157,11 +214,17 @@
    "fieldtype": "Section Break"
   },
   {
+   "fieldname": "total_estimated",
+   "fieldtype": "Currency",
+   "label": "Total Estimated",
+   "read_only": 1
+  },
+  {
    "bold": 1,
    "fieldname": "total_expenditure",
    "fieldtype": "Currency",
    "in_list_view": 1,
-   "label": "Total Expenditure",
+   "label": "Total Expenditure (Actual)",
    "read_only": 1
   },
   {
@@ -182,50 +245,82 @@
    "label": "Signatories"
   },
   {
+   "description": "Set from the user who created the statement.",
    "fieldname": "initiator",
    "fieldtype": "Link",
    "label": "Initiator",
-   "options": "Employee"
+   "no_copy": 1,
+   "options": "Employee",
+   "read_only": 1
   },
   {
+   "description": "Stamped when the Imprest Verifier approves.",
    "fieldname": "verified_by",
    "fieldtype": "Link",
    "label": "Verified By",
-   "options": "Employee"
+   "no_copy": 1,
+   "options": "Employee",
+   "read_only": 1
   },
   {
+   "description": "Stamped when the HOD approves.",
    "fieldname": "recommended_by",
    "fieldtype": "Link",
    "label": "Recommended",
-   "options": "Employee"
+   "no_copy": 1,
+   "options": "Employee",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_sign",
    "fieldtype": "Column Break"
   },
   {
+   "description": "Stamped when Accounts verifies.",
    "fieldname": "fin_verification",
    "fieldtype": "Link",
    "label": "Fin: Verification",
-   "options": "Employee"
+   "no_copy": 1,
+   "options": "Employee",
+   "read_only": 1
   },
   {
+   "description": "Stamped when the CFO approves.",
    "fieldname": "finance_recommendation",
    "fieldtype": "Link",
    "label": "Finance: Recommendation",
-   "options": "Employee"
+   "no_copy": 1,
+   "options": "Employee",
+   "read_only": 1
   },
   {
+   "description": "Stamped when the CGM approves.",
    "fieldname": "approval_recommendation",
    "fieldtype": "Link",
    "label": "Approval Recommendation",
-   "options": "Employee"
+   "no_copy": 1,
+   "options": "Employee",
+   "read_only": 1
   },
   {
+   "description": "Stamped when the MD approves.",
    "fieldname": "approved_by",
    "fieldtype": "Link",
    "label": "Approved",
-   "options": "Employee"
+   "no_copy": 1,
+   "options": "Employee",
+   "read_only": 1
+  },
+  {
+   "fieldname": "workflow_state",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "in_standard_filter": 1,
+   "label": "Workflow State",
+   "no_copy": 1,
+   "options": "Workflow State",
+   "print_hide": 1,
+   "read_only": 1
   },
   {
    "fieldname": "amended_from",
@@ -236,17 +331,121 @@
    "print_hide": 1,
    "read_only": 1,
    "search_index": 1
+  },
+  {
+   "fetch_from": "initiator.employee_name",
+   "fieldname": "initiator_name",
+   "fieldtype": "Data",
+   "label": "Initiator Name",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_gvxj",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_ivkg",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "approved_by.employee_name",
+   "fieldname": "approved_b",
+   "fieldtype": "Data",
+   "label": "Approved By",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_pumi",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_iltm",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "approval_recommendation.employee_name",
+   "fieldname": "approval_recommendation_by",
+   "fieldtype": "Data",
+   "label": "Approval Recommendation By",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_ryes",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "section_break_pqkj",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "section_break_ppeu",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "section_break_uaxi",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_dmop",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "finance_recommendation.employee_name",
+   "fieldname": "finance_recommendation_by",
+   "fieldtype": "Data",
+   "label": "Finance Recommendation By",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_vefi",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "recommended_by.employee_name",
+   "fieldname": "recommended_b",
+   "fieldtype": "Data",
+   "label": "Recommended By",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_orcf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "verified_by.employee_name",
+   "fieldname": "verified_b",
+   "fieldtype": "Data",
+   "label": "Verified By",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_wfgf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "fin_verification.employee_name",
+   "fieldname": "finance_verification_by",
+   "fieldtype": "Data",
+   "label": "Finance Verification By",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-15 10:00:00.000000",
+ "modified": "2026-12-18 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "A3 Finance",
  "name": "Imprest Statement",
- "naming_rule": "Expression (Old Style)",
+ "naming_rule": "Expression (old style)",
  "owner": "Administrator",
  "permissions": [
   {
@@ -257,7 +456,84 @@
    "print": 1,
    "read": 1,
    "report": 1,
+   "role": "Imprest Initiator",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Imprest Verifier",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Indentor HOD",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
    "role": "Accounts User",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Chief Finance Officer",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Chief General Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Managing Director",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CMM",
    "share": 1,
    "submit": 1,
    "write": 1

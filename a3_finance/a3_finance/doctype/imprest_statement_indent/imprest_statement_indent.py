@@ -4,5 +4,5 @@
 from frappe.model.document import Document
 
 
-class ImprestScheduleAllocation(Document):
+class ImprestStatementIndent(Document):
 	pass

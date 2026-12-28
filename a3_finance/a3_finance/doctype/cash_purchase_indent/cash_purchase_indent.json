@@ -13,7 +13,6 @@
   "column_break_head",
   "posting_date",
   "required_by",
-  "quarter",
   "approval_section",
   "approved_by",
   "approved_by_name",
@@ -25,16 +24,19 @@
   "total_cost",
   "remarks_section",
   "purpose",
+  "workflow_state",
   "amended_from"
  ],
  "fields": [
   {
+   "allow_on_submit": 0,
+   "description": "Resolved from the date; one schedule runs per financial year.",
    "fieldname": "imprest_schedule",
    "fieldtype": "Link",
    "in_standard_filter": 1,
    "label": "Imprest Schedule",
    "options": "Imprest Schedule",
-   "reqd": 1
+   "read_only": 1
   },
   {
    "fieldname": "department",
@@ -46,6 +48,7 @@
    "reqd": 1
   },
   {
+   "description": "Defaults to the employee of the signed in user.",
    "fieldname": "requested_by",
    "fieldtype": "Link",
    "label": "Requested By",
@@ -75,15 +78,6 @@
    "fieldname": "required_by",
    "fieldtype": "Date",
    "label": "Date By Which Required"
-  },
-  {
-   "fieldname": "quarter",
-   "fieldtype": "Select",
-   "in_standard_filter": 1,
-   "label": "Quarter",
-   "no_copy": 1,
-   "options": "\nQ1\nQ2\nQ3\nQ4",
-   "read_only": 1
   },
   {
    "fieldname": "approval_section",
@@ -122,7 +116,7 @@
   {
    "fieldname": "check_balance",
    "fieldtype": "Button",
-   "label": "Check Quarter Balance"
+   "label": "Check Imprest Balance"
   },
   {
    "fieldname": "items",
@@ -133,6 +127,7 @@
   },
   {
    "bold": 1,
+   "description": "Over Rs 5,000 the indent also needs GM approval.",
    "fieldname": "total_cost",
    "fieldtype": "Currency",
    "in_list_view": 1,
@@ -157,13 +152,24 @@
    "print_hide": 1,
    "read_only": 1,
    "search_index": 1
+  },
+  {
+   "fieldname": "workflow_state",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "in_standard_filter": 1,
+   "label": "Workflow State",
+   "no_copy": 1,
+   "options": "Workflow State",
+   "print_hide": 1,
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-15 10:00:00.000000",
+ "modified": "2026-12-17 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "A3 Finance",
  "name": "Cash Purchase Indent",
@@ -178,10 +184,52 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Accounts User",
+   "role": "Indentor",
    "share": 1,
    "submit": 1,
    "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Indentor HOD",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "General Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CMM",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User",
+   "share": 1
   },
   {
    "amend": 1,
@@ -217,5 +265,6 @@
  "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "track_changes": 1
 }

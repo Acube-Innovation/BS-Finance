@@ -3,30 +3,11 @@
 
 frappe.query_reports["Imprest Report"] = {
 	filters: [
-		{
-			fieldname: "fiscal_year",
-			label: __("Financial Year"),
-			fieldtype: "Link",
-			options: "Fiscal Year",
-			reqd: 1,
-			default: frappe.defaults.get_user_default("fiscal_year"),
-		},
-		{
-			fieldname: "department",
-			label: __("Department"),
-			fieldtype: "Link",
-			options: "Department",
-		},
-		{
-			fieldname: "quarter",
-			label: __("Quarter"),
-			fieldtype: "Select",
-			options: ["", "Q1", "Q2", "Q3", "Q4"],
-		},
-		{
-			fieldname: "show_indents",
-			label: __("Show Indents"),
-			fieldtype: "Check",
-		},
+		{ fieldname: "fiscal_year", label: __("Financial Year"), fieldtype: "Link", options: "Fiscal Year",
+		  default: frappe.defaults.get_user_default("fiscal_year") },
+		{ fieldname: "imprest_schedule", label: __("Imprest Schedule"), fieldtype: "Link",
+		  options: "Imprest Schedule" },
+		{ fieldname: "department", label: __("Department"), fieldtype: "Link", options: "Department" },
+		{ fieldname: "show_indents", label: __("Show Indents"), fieldtype: "Check", default: 1 },
 	],
 };

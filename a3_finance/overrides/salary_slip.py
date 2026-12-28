@@ -129,6 +129,7 @@ def get_joining_month_payroll_days(doc):
 
     The days are the calendar days actually served: from the joining day to the last day of that month, both
     included (joining on the 19th: 13 days in a 31-day month, 12 in a 30-day month; joining on the last day: 1).
+    February is counted as 30 days, so joining on the 19th of February gives 12 days, not 10.
     The salary structure still pays them on a fixed 30-day month (Basic = base x payroll days / 30). HRMS's own
     payment days (working days from the joining date) are not used by the structure.
     """
@@ -138,7 +139,7 @@ def get_joining_month_payroll_days(doc):
     doj = getdate(doj)
     if not (getdate(doc.start_date) < doj <= getdate(doc.end_date)):
         return None
-    return getdate(get_last_day(doj)).day - doj.day + 1
+    return max(getdate(get_last_day(doj)).day, 30) - doj.day + 1
 
 
 def get_previous_payroll_master_settings(year, month_number):
