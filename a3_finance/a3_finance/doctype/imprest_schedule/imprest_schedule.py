@@ -3,36 +3,51 @@
 
 import frappe
 from frappe.model.document import Document
+from frappe.utils import flt, fmt_money
 
-from a3_finance.utils.imprest import get_quarter_dates, update_schedule_balance
+from a3_finance.utils.imprest import get_recouped, update_schedule_position
 
 
 class ImprestSchedule(Document):
 	def validate(self):
-		for row in self.allocations:
-			row.from_date, row.to_date = get_quarter_dates(self.fiscal_year, row.quarter)
+		if flt(self.imprest_amount) <= 0:
+			frappe.throw("Imprest Amount must be greater than zero")
+		if flt(self.budget) < flt(self.imprest_amount):
+			frappe.throw("Budget cannot be less than the Imprest Amount")
 
 	def on_update(self):
-		for group in {(row.department, row.quarter) for row in self.allocations}:
-			update_schedule_balance(self.name, *group)
+		update_schedule_position(self.name)
+
+	# the position keeps moving after submission, as indents and top up journals land
+	on_update_after_submit = on_update
+	on_submit = on_update
+	on_cancel = on_update
 
 	@frappe.whitelist()
-	def get_top_up_requests(self):
-		"""Each approved top up becomes an extra allocation row for its quarter, raising the balance again."""
-		taken = {row.top_up_request for row in self.allocations if row.top_up_request}
-		requests = frappe.get_all(
-			"Imprest Top Up Request",
-			filters={"imprest_schedule": self.name, "docstatus": 1, "name": ("not in", list(taken) or [""])},
-			fields=["name", "department", "quarter", "requested_amount"],
-		)
-		for request in requests:
-			self.append(
-				"allocations",
-				{
-					"department": request.department,
-					"quarter": request.quarter,
-					"imprest_amount": request.requested_amount,
-					"top_up_request": request.name,
-				},
+	def update_budget(self, new_budget, reason=None):
+		"""Extend (or correct) the year's recoupment ceiling, leaving a trail of who and why."""
+		if self.docstatus == 2:
+			frappe.throw("This imprest schedule is cancelled")
+		new_budget = flt(new_budget)
+		already = get_recouped(self.name)
+		if new_budget < already:
+			frappe.throw(
+				f"{fmt_money(already, currency='INR')} has already been recouped, "
+				f"so the budget cannot be set below that."
 			)
-		return len(requests)
+		if new_budget < flt(self.imprest_amount):
+			frappe.throw("Budget cannot be less than the Imprest Amount")
+
+		old = flt(self.budget)
+		if new_budget == old:
+			frappe.throw("The budget is already " + fmt_money(old, currency="INR"))
+
+		self.budget = new_budget
+		self.save()
+		self.add_comment(
+			"Comment",
+			f"Budget changed from {fmt_money(old, currency='INR')} to "
+			f"{fmt_money(new_budget, currency='INR')}"
+			+ (f" — {reason}" if reason else ""),
+		)
+		return {"budget": new_budget, "budget_balance": new_budget - already}

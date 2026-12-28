@@ -76,28 +76,35 @@ IMPREST_LINKS = [
 	("Imprest Schedule", "DocType", "Imprest Schedule"),
 	("Cash Purchase Indent", "DocType", "Cash Purchase Indent"),
 	("Imprest Statement", "DocType", "Imprest Statement"),
-	("Imprest Top Up Request", "DocType", "Imprest Top Up Request"),
 	("Imprest Report", "Report", "Imprest Report"),
+	("Imprest Item Purchase Analysis", "Report", "Imprest Item Purchase Analysis"),
 ]
 
 
 def add_imprest_card(workspace="Accounting"):
-	"""Append the Imprest card to ERPNext's Accounting workspace, which its own sync would otherwise drop."""
+	"""Put the Imprest card at the end of ERPNext's Accounting workspace, which its own sync would drop.
+
+	The card is rebuilt each time, so a change to IMPREST_LINKS takes effect on the next migrate."""
 	if not frappe.db.exists("Workspace", workspace):
 		return
-	existing = frappe.db.exists(
-		"Workspace Link",
-		{"parent": workspace, "parenttype": "Workspace", "type": "Card Break", "label": IMPREST_CARD},
-	)
-	if existing:
-		return
 
-	last_idx = (
-		frappe.db.get_value(
-			"Workspace Link", {"parent": workspace, "parenttype": "Workspace"}, "max(idx)"
-		)
-		or 0
+	links = frappe.get_all(
+		"Workspace Link",
+		filters={"parent": workspace, "parenttype": "Workspace"},
+		fields=["name", "idx", "type", "label"],
+		order_by="idx",
 	)
+	# drop the card's existing rows: the Card Break and everything up to the next one
+	stale, in_card = [], False
+	for link in links:
+		if link.type == "Card Break":
+			in_card = link.label == IMPREST_CARD
+		if in_card:
+			stale.append(link)
+	for link in stale:
+		frappe.delete_doc("Workspace Link", link.name, force=True, ignore_permissions=True)
+
+	last_idx = max((l.idx for l in links if l not in stale), default=0)
 	rows = [{"type": "Card Break", "label": IMPREST_CARD, "link_count": len(IMPREST_LINKS)}]
 	rows += [
 		{
