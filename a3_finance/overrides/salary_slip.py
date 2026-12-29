@@ -1898,7 +1898,7 @@ def set_actual_amounts(doc, method):
     payment_days = frappe.db.sql("""
         SELECT SUM(CASE
             WHEN ss.custom_employment_type IN ('Workers', 'Officers')
-                 AND IFNULL(ss.custom_payroll_days, 0) != 0
+                 AND IFNULL(ss.custom_payroll_days, 0) NOT IN (0, 30)
             THEN ss.custom_payroll_days
             ELSE IFNULL(ss.custom_weekly_payment_days, 0)
         END)
@@ -1913,7 +1913,7 @@ def set_actual_amounts(doc, method):
     # this slip's own days are not in the database yet (or are the stale saved ones), so they are added here
     doc.custom_payment_days_ytd = flt(payment_days[0][0] if payment_days else 0) + flt(
         doc.custom_payroll_days
-        if doc.custom_employment_type in ("Workers", "Officers") and flt(doc.custom_payroll_days)
+        if doc.custom_employment_type in ("Workers", "Officers") and flt(doc.custom_payroll_days) not in (0, 30)
         else doc.custom_weekly_payment_days
     )
 
